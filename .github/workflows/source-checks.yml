@@ -1,0 +1,25 @@
+name: HardwareBridge source preview checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y mtools dosfstools binutils g++ openssl
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r deckbridge/requirements-host.txt
+          .venv/bin/python -m unittest discover -s deckbridge/tests -p 'test_*.py' -v
+          bash tools/test_firmware_units.sh
+      - run: |
+          .venv/bin/python tools/provision_cores3.py --out /tmp/hwb-ci-private --ram-boot
+          test -s /tmp/hwb-ci-private/DeckBridge/local_config.h
+          rm -rf /tmp/hwb-ci-private
