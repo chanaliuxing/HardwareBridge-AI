@@ -243,7 +243,8 @@ class BootClientTests(unittest.TestCase):
         line="DECKAI_BT_INQUIRY_V1="
         def decode(value,base=prefix+hci+caps):
             return parse_dev_ready(base+line+value+"\n")["bluetooth"]["inquiry"]
-        record=bytes.fromhex("060504030201400500")
+        # Synthetic address 02:00:00:00:00:01 in Bluetooth wire byte order.
+        record=bytes.fromhex("010000000002400500")
         good=struct.pack("<HBB",3,1,0)+record+bytes(27)
         observed=decode("ok:"+good.hex())
         self.assertEqual(observed,{"state":"complete","response_count":3,
